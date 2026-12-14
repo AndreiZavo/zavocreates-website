@@ -99,9 +99,9 @@ describe("home content (values read from Framer)", () => {
     expect(home.contact.error).toBe("Something went wrong");
   });
 
-  it("orders six projects on desktop and three on phone", () => {
+  it("orders six projects on desktop and four on phone", () => {
     expect(home.projects).toHaveLength(6);
-    expect(home.projectOrder.phone).toEqual(["life", "demmers", "blitz"]);
+    expect(home.projectOrder.phone).toEqual(["smash", "life", "demmers", "blitz"]);
   });
 });
 

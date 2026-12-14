@@ -128,6 +128,12 @@
   },
   "collaborators": [
     {
+      "src": "/images/logo-smash.png",
+      "width": 512,
+      "height": 512,
+      "alt": "SMASH Sports Center"
+    },
+    {
       "src": "/images/logo-relume.png",
       "width": 1732,
       "height": 1921,
@@ -182,19 +188,19 @@
   },
   "projects": [
     {
-      "id": "envato",
-      "href": "https://www.instagram.com/reel/DBjJ352N_Tj/",
+      "id": "smash",
+      "href": "https://www.instagram.com/p/DgvBWjpI-ob/",
       "image": {
-        "src": "/images/project-envato.png",
+        "src": "/images/project-smash.jpg",
         "width": 1080,
         "height": 1920,
-        "alt": "Envato project video thumbnail"
+        "alt": "SMASH Sports Center project video thumbnail"
       },
       "badge": {
-        "src": "/images/logo-envato.jpg",
-        "width": 400,
-        "height": 400,
-        "alt": "Envato"
+        "src": "/images/logo-smash.png",
+        "width": 512,
+        "height": 512,
+        "alt": "SMASH Sports Center"
       }
     },
     {
@@ -263,7 +269,7 @@
   ],
   "projectOrder": {
     "desktop": [
-      "envato",
+      "smash",
       "life",
       "blitz",
       "eye",
@@ -271,7 +277,7 @@
       "kittl"
     ],
     "tablet": [
-      "envato",
+      "smash",
       "life",
       "eye",
       "blitz",
@@ -279,6 +285,7 @@
       "kittl"
     ],
     "phone": [
+      "smash",
       "life",
       "demmers",
       "blitz"

@@ -100,3 +100,7 @@ These were decided during the build and surfaced to Andrei. Each is small to rev
   - `/pricing` and `/pricing-ro` had the home page's title and description (Framer's site-wide defaults). Each now has its own.
   - An 180 px Apple touch icon from the favicon, on white, and schema.org `Person` data on `/` built from values the page already shows. No location: the owner works across Romania and internationally, so no city is named anywhere.
 - **R19. Same phone timeline on `/pricing-ro` (2026-11-16).** Framer's `/pricing-ro` keeps the phone timeline rows horizontal, with the numbered dots on the left and the cards beside them. At the owner's request it now uses the `/pricing` phone layout: dots centred, each card under its dot, and the lines above and below the dots. The `pricing-ro-phone` visual baseline was re-captured from the rebuild for this; the other eight baselines are still Framer's.
+- **R20. SMASH Sports Center (2026-12-14).** Owner content change, not on Framer:
+  - The SMASH video (cover, Instagram link, round logo in the corner) takes the place of the Envato video. Envato stays in the collaborators carousel, where SMASH is added.
+  - The phone shows it first, so it shows four videos instead of three.
+  - Framer hid the first card's play button on tablet; it is now visible there.

@@ -1,7 +1,7 @@
 ---
 /**
  * "Featured Projects" (Framer "Projects" + "Galley"): six tilted video cards linking to Instagram.
- * The order per breakpoint is home.projectOrder (CSS `order`); the phone shows three of them.
+ * The order per breakpoint is home.projectOrder (CSS `order`); the phone shows four of them.
  * Per-card geometry (tilt, badge and play-button offsets) is the Framer layout (content/layout.json).
  */
 import { getHome } from "../content/load";
@@ -45,7 +45,7 @@ const cards = projects.map((p) => {
           )}
           <div class="proj__media">
             <Img image={card.image} width={241} class="proj__img" />
-            {card.id === "envato" && card.badge && (
+            {card.id === "smash" && card.badge && (
               <span class="proj__badge">
                 <Img image={card.badge} width={80} class="proj__badge-img" />
               </span>
@@ -157,8 +157,8 @@ const cards = projects.map((p) => {
     rotate: var(--play-tilt);
   }
 
-  /* Envato: tilted left, round client logo on its top-right corner. */
-  .proj--envato {
+  /* SMASH: tilted left, round client logo on its top-right corner. */
+  .proj--smash {
     --tilt: -5deg;
     --play-tilt: -5deg;
     /* Framer's 80px play frame sits slightly left of centre (measured on the published site). */
@@ -309,16 +309,6 @@ const cards = projects.map((p) => {
 
     .proj {
       order: var(--o-tablet);
-    }
-
-    /* On the published tablet layout this play button is stacked under the thumbnail (not visible). */
-    .proj--envato {
-      --play-x: calc(50% - 44px);
-      isolation: isolate;
-    }
-
-    .proj--envato .proj__play-frame {
-      z-index: -1;
     }
 
     .proj--life {
