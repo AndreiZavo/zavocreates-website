@@ -39,29 +39,31 @@ const cards = projects.map((p) => {
         target="_blank"
         rel="noopener noreferrer"
       >
-        <div class="proj__frame">
-          {card.id === "demmers" && card.badge && (
-            <span class="proj__logo">
-              <Img image={card.badge} width={81} class="proj__logo-img" />
-            </span>
-          )}
-          <div class="proj__media">
-            <Img image={card.image} width={320} sizes={COVER_SIZES} class="proj__img" />
-            {card.id === "smash" && card.badge && (
-              <span class="proj__badge">
-                <Img image={card.badge} width={80} class="proj__badge-img" />
+        <div class="proj__card">
+          <div class="proj__frame">
+            {card.id === "demmers" && card.badge && (
+              <span class="proj__logo">
+                <Img image={card.badge} width={81} class="proj__logo-img" />
               </span>
             )}
+            <div class="proj__media">
+              <Img image={card.image} width={320} sizes={COVER_SIZES} class="proj__img" />
+              {card.id === "smash" && card.badge && (
+                <span class="proj__badge">
+                  <Img image={card.badge} width={80} class="proj__badge-img" />
+                </span>
+              )}
+            </div>
+            {card.overlay && <span class="proj__overlay" style={`background:${card.overlay}`} />}
+            {card.id === "blitz" && card.badge && <Img image={card.badge} width={109} class="proj__wordmark" />}
+            {card.id === "retro" && <Img image={play} width={72} class="proj__play" />}
           </div>
-          {card.overlay && <span class="proj__overlay" style={`background:${card.overlay}`} />}
-          {card.id === "blitz" && card.badge && <Img image={card.badge} width={109} class="proj__wordmark" />}
-          {card.id === "retro" && <Img image={play} width={72} class="proj__play" />}
+          {card.id !== "retro" && (
+            <span class="proj__play-frame">
+              <Img image={play} width={72} class="proj__play" />
+            </span>
+          )}
         </div>
-        {card.id !== "retro" && (
-          <span class="proj__play-frame">
-            <Img image={play} width={72} class="proj__play" />
-          </span>
-        )}
       </a>
     ))
   }
@@ -134,6 +136,8 @@ const cards = projects.map((p) => {
     color: inherit;
   }
 
+  /* .proj__card is the part the phone carousel moves; the grid lays out its children directly. */
+  .proj__card,
   .proj__frame {
     display: contents;
   }
@@ -354,7 +358,7 @@ const cards = projects.map((p) => {
 
     /*
      * Swipeable row of overlapping cards, tilted left and right in turn so that neighbours meet at a
-     * corner. The card in the middle lies on top (data-active, set by the script). The side padding
+     * corner. The card in the middle lies on top (z-index, set by the script). The side padding
      * lets the first and last card sit in the middle too.
      */
     .galley {
@@ -427,10 +431,6 @@ const cards = projects.map((p) => {
       margin-left: calc(var(--card) * -0.08);
     }
 
-    .galley .proj[data-active] {
-      z-index: 1;
-    }
-
     .galley .proj:nth-child(odd) {
       --tilt: -5deg;
       --play-tilt: -5deg;
@@ -439,6 +439,26 @@ const cards = projects.map((p) => {
     .galley .proj:nth-child(even) {
       --tilt: 5deg;
       --play-tilt: 5deg;
+    }
+
+    /* Cards without the hand-over movement do not overlap: they stand straight, side by side. */
+    @media (prefers-reduced-motion: reduce) {
+      .galley .proj:nth-child(n) {
+        --tilt: 0deg;
+        --play-tilt: 0deg;
+      }
+
+      .galley .proj + .proj {
+        margin-left: 24px;
+      }
+    }
+
+    .galley .proj__card {
+      position: relative;
+      display: block;
+      flex: none;
+      width: 100%;
+      will-change: transform;
     }
 
     .galley .proj__frame {
@@ -450,11 +470,6 @@ const cards = projects.map((p) => {
       width: 100%;
       height: auto;
       aspect-ratio: 0.5625;
-    }
-
-    /* An edge in the page colour, so similar covers stay apart where they overlap. */
-    .galley .proj__img {
-      box-shadow: 0 0 0 3px var(--color-theme-white-dark);
     }
 
     .galley .proj__overlay {
