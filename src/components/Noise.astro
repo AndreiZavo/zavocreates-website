@@ -43,6 +43,20 @@ const style = [
     pointer-events: none;
   }
 
+  /* iPhone and iPad only (-webkit-touch-callout exists nowhere else). Safari cuts fixed layers off at
+     its bottom bar but shows the page itself under it, so there the grain covers the page (R21). */
+  @supports (-webkit-touch-callout: none) {
+    body {
+      position: relative;
+      min-height: 100vh;
+    }
+
+    .noise {
+      position: absolute;
+      height: 100%;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .noise {
       background-image: var(--noise-still);

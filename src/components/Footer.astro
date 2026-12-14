@@ -73,6 +73,8 @@ const phoneText = site.phone;
     display: flex;
     justify-content: center;
     width: 100%;
+    /* viewport-fit=cover (R21): keep the last lines above the iPhone home indicator. */
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     overflow: hidden;
     background: var(--color-purple-green);
   }
