@@ -106,3 +106,4 @@ These were decided during the build and surfaced to Andrei. Each is small to rev
   - The Romanian Retro Racing video takes the Kittl card's place (last). It links that reel. Kittl stays in the collaborators carousel.
   - Framer hid the first card's play button on tablet; it is now visible there.
   - The `home-phone` visual baseline was re-captured from the rebuild; `home-desktop` and `home-tablet` are still Framer's and still pass.
+- **R21. Background under iOS Safari's bottom bar (2026-12-14).** Owner report: on iPhone the grain stopped above Safari's bottom bar. The page now uses the whole screen (`viewport-fit=cover`) and the grain layer is 120px taller than the screen. The page colour is set on `html` too, which Safari uses behind its bars. Safe-area paddings keep the content clear of the camera cut-out in landscape and the footer clear of the home indicator; they are 0 everywhere else, so no visual baseline changed.

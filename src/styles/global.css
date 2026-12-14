@@ -127,10 +127,15 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* iOS Safari colours the area behind its bars from the root background (R21). */
+  background: var(--color-theme-white-dark);
 }
 
 body {
   margin: 0;
+  /* viewport-fit=cover (R21): in landscape, keep content clear of the iPhone camera cut-out. */
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
   background: var(--color-theme-white-dark);
   color: var(--text-body-medium-color);
   font-family: var(--text-body-medium-family);

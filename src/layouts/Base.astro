@@ -90,7 +90,9 @@ const cfAnalyticsToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
 <html lang={lang}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* viewport-fit=cover: the page is drawn under iOS Safari's bottom bar too, so the background does not
+        stop above it (R21). global.css and Footer.astro keep content clear of the screen's unsafe edges. */}
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     {/* html.js before first paint: CSS keeps no-JS fallbacks (the open tablet/phone menu in Nav.astro)
         for visitors without JavaScript only. */}
     <script is:inline>document.documentElement.classList.add("js");</script>
