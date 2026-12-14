@@ -1,20 +1,21 @@
 ---
 /**
  * "Featured Projects" (Framer "Projects" + "Galley"): six tilted video cards linking to Instagram.
- * The order per breakpoint is home.projectOrder (CSS `order`); the phone shows three of them.
+ * The order per breakpoint is home.projectOrder (CSS `order`); the phone shows them as a
+ * swipeable row (CSS scroll-snap) with dots; src/scripts/projects-carousel.ts moves the dots (R20).
  * Per-card geometry (tilt, badge and play-button offsets) is the Framer layout (content/layout.json).
  */
 import { getHome } from "../content/load";
 import Img from "./Img.astro";
 
 const { projectsIntro, projects, projectOrder } = getHome();
+/** Covers are 240px wide in the grid and follow --card on phone (see the styles). */
+const COVER_SIZES = "(max-width: 809.98px) min(76vw, 320px), 240px";
 const play = { src: "/images/play-icon.svg", width: 72, height: 72, alt: "" };
 const cards = projects.map((p) => {
-  const phone = projectOrder.phone.indexOf(p.id);
   return {
     ...p,
-    style: `--o-desktop:${projectOrder.desktop.indexOf(p.id)};--o-tablet:${projectOrder.tablet.indexOf(p.id)};--o-phone:${phone}`,
-    onPhone: phone >= 0,
+    style: `--o-desktop:${projectOrder.desktop.indexOf(p.id)};--o-tablet:${projectOrder.tablet.indexOf(p.id)};--o-phone:${projectOrder.phone.indexOf(p.id)}`,
   };
 });
 ---
@@ -27,43 +28,53 @@ const cards = projects.map((p) => {
     </div>
   </div>
 </section>
-<div class="galley">
+{/* Sideways trackpad swipes go to the row, not to Lenis; vertical ones still scroll the page. */}
+<div class="galley" data-projects-carousel data-lenis-prevent-horizontal>
   {
     cards.map((card) => (
       <a
-        class:list={["proj", `proj--${card.id}`, { "proj--no-phone": !card.onPhone }]}
+        class={`proj proj--${card.id}`}
         style={card.style}
         href={card.href}
         target="_blank"
         rel="noopener noreferrer"
       >
-        <div class="proj__frame">
-          {card.id === "demmers" && card.badge && (
-            <span class="proj__logo">
-              <Img image={card.badge} width={81} class="proj__logo-img" />
-            </span>
-          )}
-          <div class="proj__media">
-            <Img image={card.image} width={241} class="proj__img" />
-            {card.id === "envato" && card.badge && (
-              <span class="proj__badge">
-                <Img image={card.badge} width={80} class="proj__badge-img" />
+        <div class="proj__card">
+          <div class="proj__frame">
+            {card.id === "demmers" && card.badge && (
+              <span class="proj__logo">
+                <Img image={card.badge} width={81} class="proj__logo-img" />
               </span>
             )}
+            <div class="proj__media">
+              <Img image={card.image} width={320} sizes={COVER_SIZES} class="proj__img" />
+              {card.id === "smash" && card.badge && (
+                <span class="proj__badge">
+                  <Img image={card.badge} width={80} class="proj__badge-img" />
+                </span>
+              )}
+            </div>
+            {card.overlay && <span class="proj__overlay" style={`background:${card.overlay}`} />}
+            {card.id === "blitz" && card.badge && <Img image={card.badge} width={109} class="proj__wordmark" />}
+            {card.id === "retro" && <Img image={play} width={72} class="proj__play" />}
           </div>
-          {card.overlay && <span class="proj__overlay" style={`background:${card.overlay}`} />}
-          {card.id === "blitz" && card.badge && <Img image={card.badge} width={109} class="proj__wordmark" />}
-          {card.id === "kittl" && <Img image={play} width={72} class="proj__play" />}
+          {card.id !== "retro" && (
+            <span class="proj__play-frame">
+              <Img image={play} width={72} class="proj__play" />
+            </span>
+          )}
         </div>
-        {card.id !== "kittl" && (
-          <span class="proj__play-frame">
-            <Img image={play} width={72} class="proj__play" />
-          </span>
-        )}
       </a>
     ))
   }
 </div>
+<div class="galley-dots" aria-hidden="true">
+  {cards.map((_, i) => <span class="galley-dots__dot" data-projects-dot data-active={i === 0 ? "" : undefined} />)}
+</div>
+
+<script>
+  import "../scripts/projects-carousel";
+</script>
 
 <style is:global>
   .projects {
@@ -110,6 +121,10 @@ const cards = projects.map((p) => {
     padding: 20px 0;
   }
 
+  .galley-dots {
+    display: none;
+  }
+
   .proj {
     --tilt: 0deg;
     --play-tilt: 0deg;
@@ -121,6 +136,8 @@ const cards = projects.map((p) => {
     color: inherit;
   }
 
+  /* .proj__card is the part the phone carousel moves; the grid lays out its children directly. */
+  .proj__card,
   .proj__frame {
     display: contents;
   }
@@ -157,8 +174,8 @@ const cards = projects.map((p) => {
     rotate: var(--play-tilt);
   }
 
-  /* Envato: tilted left, round client logo on its top-right corner. */
-  .proj--envato {
+  /* SMASH: tilted left, round client logo on its top-right corner. */
+  .proj--smash {
     --tilt: -5deg;
     --play-tilt: -5deg;
     /* Framer's 80px play frame sits slightly left of centre (measured on the published site). */
@@ -207,7 +224,7 @@ const cards = projects.map((p) => {
   }
 
   .proj--blitz .proj__frame,
-  .proj--kittl .proj__frame {
+  .proj--retro .proj__frame {
     position: relative;
     display: flex;
     justify-content: center;
@@ -263,20 +280,20 @@ const cards = projects.map((p) => {
     border-radius: 40px;
   }
 
-  /* Kittl: straight card with a dark gradient, play button inside the clipped frame. */
-  .proj--kittl {
+  /* Retro Racing: straight card with a dark gradient, play button inside the clipped frame. */
+  .proj--retro {
     justify-self: center;
     overflow: hidden;
     border-radius: 20px;
   }
 
-  .proj--kittl .proj__frame {
+  .proj--retro .proj__frame {
     display: block;
     width: 241px;
     height: 427px;
   }
 
-  .proj--kittl .proj__media {
+  .proj--retro .proj__media {
     position: absolute;
     top: 0;
     left: 0;
@@ -294,7 +311,7 @@ const cards = projects.map((p) => {
     overflow: clip;
   }
 
-  .proj--kittl .proj__play {
+  .proj--retro .proj__play {
     position: absolute;
     left: 86px;
     top: 177px;
@@ -309,16 +326,6 @@ const cards = projects.map((p) => {
 
     .proj {
       order: var(--o-tablet);
-    }
-
-    /* On the published tablet layout this play button is stacked under the thumbnail (not visible). */
-    .proj--envato {
-      --play-x: calc(50% - 44px);
-      isolation: isolate;
-    }
-
-    .proj--envato .proj__play-frame {
-      z-index: -1;
     }
 
     .proj--life {
@@ -339,7 +346,7 @@ const cards = projects.map((p) => {
       left: 300px;
     }
 
-    .proj--kittl .proj__play {
+    .proj--retro .proj__play {
       left: 82px;
     }
   }
@@ -349,74 +356,157 @@ const cards = projects.map((p) => {
       padding: 80px 20px;
     }
 
+    /*
+     * Swipeable row of overlapping cards, tilted left and right in turn so that neighbours meet at a
+     * corner. The card in the middle lies on top (z-index, set by the script). The side padding
+     * lets the first and last card sit in the middle too.
+     */
     .galley {
+      --card: min(76vw, 320px);
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 72px;
+      gap: 0;
       width: 100%;
-      padding: 32px 20px;
-      overflow: clip;
+      padding: 40px calc(50% - var(--card) / 2);
+      overflow: auto hidden;
+      scroll-snap-type: x mandatory;
     }
 
-    .proj {
-      order: var(--o-phone);
+    /* A phone held sideways: the whole card fits on screen. */
+    @media (orientation: landscape) and (max-height: 500px) {
+      .galley {
+        --card: 180px;
+      }
     }
 
-    .proj--no-phone {
-      display: none;
+    /* lenis.css contains both axes on this attribute; vertical swipes must reach the page. */
+    html .galley[data-lenis-prevent-horizontal] {
+      overscroll-behavior: contain auto;
     }
 
-    .proj--life {
-      --play-x: 83px;
+    /* Touch screens swipe; a mouse in a narrow window keeps its scrollbar. */
+    @media (pointer: coarse) {
+      .galley {
+        scrollbar-width: none;
+      }
+
+      .galley::-webkit-scrollbar {
+        display: none;
+      }
     }
 
-    .proj--blitz {
-      --play-x: 106px;
-      --play-y: 191px;
+    .galley-dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding-bottom: 32px;
+    }
+
+    .galley-dots__dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--color-grey-100);
+    }
+
+    .galley-dots__dot[data-active] {
+      background: var(--color-purple-green);
+    }
+
+    /* One geometry for all cards: the cover fills the card, play button in its middle. */
+    .galley .proj {
+      --play-x: calc(50% - 36px);
+      --play-y: calc(50% - 36px);
+      z-index: 0;
+      flex: none;
       align-self: center;
-      width: auto;
+      order: var(--o-phone);
+      width: var(--card);
+      overflow: visible;
+      scroll-snap-align: center;
     }
 
-    .proj--blitz .proj__frame {
-      width: 281.25px;
-      height: 500px;
+    .galley .proj + .proj {
+      margin-left: calc(var(--card) * -0.08);
     }
 
-    /* Phone shows Demmers in Client #1's frame: 280x500, tilted left, logo inside the frame. */
-    .proj--demmers {
+    .galley .proj:nth-child(odd) {
       --tilt: -5deg;
       --play-tilt: -5deg;
-      --play-x: 108.5px;
-      --play-y: 182px;
-      align-self: center;
-      width: auto;
     }
 
-    .proj--demmers .proj__frame {
+    .galley .proj:nth-child(even) {
+      --tilt: 5deg;
+      --play-tilt: 5deg;
+    }
+
+    /* Cards without the hand-over movement do not overlap: they stand straight, side by side. */
+    @media (prefers-reduced-motion: reduce) {
+      .galley .proj:nth-child(n) {
+        --tilt: 0deg;
+        --play-tilt: 0deg;
+      }
+
+      .galley .proj + .proj {
+        margin-left: 24px;
+      }
+    }
+
+    .galley .proj__card {
       position: relative;
       display: block;
-      width: 280px;
-      height: 500px;
-      overflow: clip;
+      flex: none;
+      width: 100%;
+      will-change: transform, filter;
     }
 
-    .proj--demmers .proj__media {
+    .galley .proj__frame {
+      display: contents;
+    }
+
+    .galley .proj__media {
+      position: relative;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 0.5625;
+    }
+
+    .galley .proj__overlay {
+      inset: 0;
+      width: auto;
+      height: auto;
+      border-radius: 20px;
+      rotate: var(--tilt);
+    }
+
+    .galley .proj__frame > .proj__play {
       position: absolute;
-      left: 20px;
-      top: calc(49.89% - 213.33px);
+      left: var(--play-x);
+      top: var(--play-y);
     }
 
-    .proj--demmers .proj__logo {
-      top: 3px;
-      left: 194px;
+    .proj__badge {
+      right: -16px;
+    }
+
+    .galley .proj__wordmark {
+      top: -14px;
+      left: -24px;
+    }
+
+    .galley .proj__logo {
+      top: -24px;
+      right: -4px;
+      left: auto;
       border-radius: 40px;
-      rotate: 1deg;
     }
+  }
 
-    .proj--demmers .proj__logo-img {
-      width: 81px;
-      height: 81px;
+  /* Without JavaScript the dots could not follow the swipe. */
+  @media (scripting: none) {
+    .galley-dots {
+      display: none;
     }
   }
 </style>

@@ -29,7 +29,8 @@
  * - data-hover, data-pressed         hover effects, for properties CSS has to switch
  * - [data-motion-cursor]             the custom cursor element (appended to <body>)
  *
- * Kinds with no module: "page" (CSS view transition in global.css), "sticky" and "marquee" (CSS).
+ * Kinds with no module: "page" (CSS view transition in global.css), "sticky" and "marquee" (CSS),
+ * "stackSwap" (src/scripts/projects-carousel.ts, with stackSwap.ts).
  */
 import type { Effect } from "../content/schema";
 import { appear } from "./appear";

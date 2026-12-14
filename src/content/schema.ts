@@ -89,7 +89,7 @@ export type Service = z.infer<typeof Service>;
 export const Counter = z.strictObject({ value: z.number().int().nonnegative(), suffix: z.string(), label: text });
 export type Counter = z.infer<typeof Counter>;
 
-const ProjectId = z.enum(["envato", "life", "blitz", "eye", "demmers", "kittl"]);
+const ProjectId = z.enum(["smash", "life", "blitz", "eye", "demmers", "retro"]);
 export const Project = z.strictObject({
   id: ProjectId,
   href: url,
@@ -146,7 +146,7 @@ export const HomeContent = z
     projectOrder: z.strictObject({
       desktop: z.array(ProjectId).length(6),
       tablet: z.array(ProjectId).length(6),
-      phone: z.array(ProjectId).min(1),
+      phone: z.array(ProjectId).length(6),
     }),
     contact: ContactCopy,
   })
@@ -417,6 +417,8 @@ export const Effect = z.discriminatedUnion("kind", [
     font: z.strictObject({ desktop: CounterFont, phone: CounterFont }),
     color: text,
   }),
+  // Owner request (R20): overlapping cards trade places during a swipe, see src/motion/stackSwap.ts.
+  z.strictObject({ ...base, kind: z.literal("stackSwap"), trigger: z.literal("swipe"), apart: z.number().min(0), straighten: z.number().min(0).max(1), dim: z.number().min(0).max(1) }),
   z.strictObject({ ...base, kind: z.literal("loop"), trigger: z.literal("always"), to: Pose, repeat: z.enum(["loop", "mirror", "reverse"]) }),
   z.strictObject({
     ...base,

@@ -41,7 +41,7 @@ Second case: bullet text belongs to the state in which it is visible. `Service A
 
 - `/timeline-demo` (`e2hAQE4wA`) and all its nodes.
 - The hidden second Logo Carrousel on desktop and tablet (`tT5lG70z0`). On phone the other instance is hidden, and both use the same 8 logos.
-- The hidden project frames: desktop/tablet Client #1's Demmers frame, phone Client #1's Envato thumbnail, and phone Clients #4, #5, #6. The phone shows only three projects (see `home.projectOrder.phone`).
+- The hidden project frames: desktop/tablet Client #1's Demmers frame, phone Client #1's Envato thumbnail, and phone Clients #4, #5, #6. On Framer the phone showed only three projects; since Ruling R20 the site shows all six.
 - Custom Cursor variants "Project Hover" and "Service - 1…4", plus their three stock images ("Woman at Creative Workspace", "Casual Tablet Reader…", "Modern Workspace…"). No visible layer uses them: the Service accordion's cursor variables have no value on the home page.
 - Hidden timeline lines (rows 2–5 each carry a hidden extra `Line`; row 5 has no visible line at all).
 - Unused components (FAQ Accordion, Testimonial Card, Blog Card, …), the Logo Crystal shader, the fonts Palmore / Inkbleed / STRUKO / Poppins, the code files `Switch.tsx` and `Phosphor_1.tsx`, and the Star Ratings and Get Template Button Phosphor icons. They are not on the three pages.

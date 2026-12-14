@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { getMotion } from "../../src/content/load";
 import { cursorPosition } from "../../src/motion/cursor";
 import { initialDirection, MIN_DISTANCE, stateNames, stepDirection, type DirectionState } from "../../src/motion/scrollVariant";
+import { stackLevels, swapOffset } from "../../src/motion/stackSwap";
 import { isRootPath, variantOf } from "../../src/motion/states";
 import { nextStep } from "../../src/motion/timer";
 
@@ -85,5 +86,32 @@ describe("custom cursor placement", () => {
     expect(cursorPosition({ x: 100, y: 100 }, { ...base, placement: "left" }, 16)).toEqual({ x: 74, y: 105 });
     expect(cursorPosition({ x: 100, y: 100 }, { ...base, placement: "top" }, 16)).toEqual({ x: 110, y: 79 });
     expect(cursorPosition({ x: 100, y: 100 }, { ...base, placement: "bottom" }, 16)).toEqual({ x: 110, y: 105 });
+  });
+});
+
+describe("phone carousel hand-over", () => {
+  const effect = { apart: 0.1, straighten: 1, dim: 0.2 };
+  const at = (distance: number) => {
+    const { x, rotate } = swapOffset(distance, 5, 300, effect);
+    return { x: Number(x.toFixed(6)) + 0, rotate: Number(rotate.toFixed(6)) + 0 };
+  };
+
+  it("leaves a card alone at rest and beyond its neighbours", () => {
+    for (const d of [-2, -1, 0, 1, 1.5]) expect(at(d)).toEqual({ x: 0, rotate: 0 });
+  });
+
+  it("parts and straightens two cards fully halfway", () => {
+    expect(at(0.5)).toEqual({ x: 30, rotate: -5 });
+    expect(at(-0.5)).toEqual({ x: -30, rotate: -5 });
+  });
+
+  it("dims the cards behind and passes the light on evenly", () => {
+    const light = (d: number) => Number(swapOffset(d, 5, 300, effect).brightness.toFixed(6));
+    expect([-2, -1, -0.5, 0, 0.5, 1, 2].map(light)).toEqual([0.8, 0.8, 0.9, 1, 0.9, 0.8, 0.8]);
+  });
+
+  it("stacks cards by their distance from the middle", () => {
+    expect(stackLevels([-1, 0, 1, 2])).toEqual([1, 3, 1, 0]);
+    expect(stackLevels([-0.6, 0.4, 1.4])).toEqual([1, 2, 0]);
   });
 });
