@@ -90,7 +90,7 @@ describe("custom cursor placement", () => {
 });
 
 describe("phone carousel hand-over", () => {
-  const effect = { apart: 0.1, straighten: 1 };
+  const effect = { apart: 0.1, straighten: 1, dim: 0.2 };
   const at = (distance: number) => {
     const { x, rotate } = swapOffset(distance, 5, 300, effect);
     return { x: Number(x.toFixed(6)) + 0, rotate: Number(rotate.toFixed(6)) + 0 };
@@ -103,6 +103,11 @@ describe("phone carousel hand-over", () => {
   it("parts and straightens two cards fully halfway", () => {
     expect(at(0.5)).toEqual({ x: 30, rotate: -5 });
     expect(at(-0.5)).toEqual({ x: -30, rotate: -5 });
+  });
+
+  it("dims the cards behind and passes the light on evenly", () => {
+    const light = (d: number) => Number(swapOffset(d, 5, 300, effect).brightness.toFixed(6));
+    expect([-2, -1, -0.5, 0, 0.5, 1, 2].map(light)).toEqual([0.8, 0.8, 0.9, 1, 0.9, 0.8, 0.8]);
   });
 
   it("stacks cards by their distance from the middle", () => {

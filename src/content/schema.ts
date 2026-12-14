@@ -418,7 +418,7 @@ export const Effect = z.discriminatedUnion("kind", [
     color: text,
   }),
   // Owner request (R20): overlapping cards trade places during a swipe, see src/motion/stackSwap.ts.
-  z.strictObject({ ...base, kind: z.literal("stackSwap"), trigger: z.literal("swipe"), apart: z.number().min(0), straighten: z.number().min(0).max(1) }),
+  z.strictObject({ ...base, kind: z.literal("stackSwap"), trigger: z.literal("swipe"), apart: z.number().min(0), straighten: z.number().min(0).max(1), dim: z.number().min(0).max(1) }),
   z.strictObject({ ...base, kind: z.literal("loop"), trigger: z.literal("always"), to: Pose, repeat: z.enum(["loop", "mirror", "reverse"]) }),
   z.strictObject({
     ...base,

@@ -41,6 +41,9 @@ for (const width of [320, 360, 390, 430]) {
       // The middle card is the one on top of the stack.
       const stack = await page.locator(".proj").evaluateAll((cards) => cards.map((c) => Number(getComputedStyle(c).zIndex)));
       expect(stack.indexOf(Math.max(...stack))).toBe(i);
+      // It is also the only one at full brightness.
+      const light = await page.locator(".proj__card").evaluateAll((cards) => cards.map((c) => getComputedStyle(c).filter));
+      expect(light.flatMap((f, n) => (f === "brightness(1)" ? [n] : []))).toEqual([i]);
     }
   });
 }
@@ -91,7 +94,10 @@ test.describe("with reduced motion", () => {
       el.scrollTo({ left: 160, behavior: "instant" });
     });
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-    for (const card of await page.locator(".proj__card").all()) await expect(card).toHaveCSS("transform", "none");
+    for (const card of await page.locator(".proj__card").all()) {
+      await expect(card).toHaveCSS("transform", "none");
+      await expect(card).toHaveCSS("filter", "none");
+    }
   });
 });
 

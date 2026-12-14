@@ -639,7 +639,7 @@
   },
   "home.projects.swap": {
     "kind": "stackSwap",
-    "element": "Phone carousel of the featured projects: how far two neighbouring cards draw apart (share of the card width, each) and straighten up (share of their tilt) halfway through a swipe",
+    "element": "Phone carousel of the featured projects: how far two neighbouring cards draw apart (share of the card width, each) and straighten up (share of their tilt) halfway through a swipe, and how much darker the cards behind the middle one are",
     "page": "home",
     "section": "projects",
     "framerNodeId": "none",
@@ -647,6 +647,7 @@
     "trigger": "swipe",
     "apart": 0.1,
     "straighten": 1,
+    "dim": 0.2,
     "transition": {
       "type": "instant"
     }

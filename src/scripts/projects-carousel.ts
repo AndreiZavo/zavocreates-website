@@ -3,7 +3,7 @@
  *
  * Swiping and snapping are plain CSS scroll-snap and work without this script. It only:
  * - stacks the cards by how close they are to the middle and marks the middle one's dot;
- * - parts two cards while they trade places in the stack ("home.projects.swap" in
+ * - parts two cards while they trade places in the stack and dims the ones behind ("home.projects.swap" in
  *   content/motion.json; not under reduced motion, where the cards do not overlap);
  * - centres a card that gets keyboard focus (browsers leave it alone if a sliver already shows);
  * - loads all covers once the carousel is within one viewport of the screen. The browser's own lazy
@@ -44,6 +44,7 @@ function enhance(carousel: HTMLElement, dots: HTMLElement[]): void {
       for (const { card, face } of row) {
         card.style.removeProperty("z-index");
         face?.style.removeProperty("transform");
+        face?.style.removeProperty("filter");
       }
       return;
     }
@@ -54,9 +55,13 @@ function enhance(carousel: HTMLElement, dots: HTMLElement[]): void {
       card.style.zIndex = String(levels[i]);
       if (!face) return;
       if (effect && !reducedMotion.matches) {
-        const { x, rotate } = swapOffset(distances[i] ?? 0, tilt, width, effect);
+        const { x, rotate, brightness } = swapOffset(distances[i] ?? 0, tilt, width, effect);
         face.style.transform = `translateX(${x.toFixed(2)}px) rotate(${rotate.toFixed(3)}deg)`;
-      } else face.style.removeProperty("transform");
+        face.style.filter = `brightness(${brightness.toFixed(3)})`;
+      } else {
+        face.style.removeProperty("transform");
+        face.style.removeProperty("filter");
+      }
     });
     dots.forEach((dot, i) => dot.toggleAttribute("data-active", i === active));
   };
