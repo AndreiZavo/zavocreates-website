@@ -256,13 +256,13 @@
       }
     },
     {
-      "id": "kittl",
-      "href": "https://www.instagram.com/reel/DQi-St2jJF1/?igsh=M2Z6YjQyaXB1MjRk",
+      "id": "retro",
+      "href": "https://www.instagram.com/romanianretroracing/reels/",
       "image": {
-        "src": "/images/project-kittl.png",
-        "width": 3096,
-        "height": 5496,
-        "alt": "Kittl project video thumbnail"
+        "src": "/images/project-retro.jpg",
+        "width": 720,
+        "height": 1280,
+        "alt": "Romanian Retro Racing project video thumbnail"
       },
       "overlay": "linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.3) 100%)"
     }
@@ -274,7 +274,7 @@
       "blitz",
       "eye",
       "demmers",
-      "kittl"
+      "retro"
     ],
     "tablet": [
       "smash",
@@ -282,13 +282,14 @@
       "eye",
       "blitz",
       "demmers",
-      "kittl"
+      "retro"
     ],
     "phone": [
       "smash",
       "life",
       "demmers",
-      "blitz"
+      "blitz",
+      "retro"
     ]
   },
   "contact": {

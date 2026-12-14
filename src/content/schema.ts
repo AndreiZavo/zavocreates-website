@@ -89,7 +89,7 @@ export type Service = z.infer<typeof Service>;
 export const Counter = z.strictObject({ value: z.number().int().nonnegative(), suffix: z.string(), label: text });
 export type Counter = z.infer<typeof Counter>;
 
-const ProjectId = z.enum(["smash", "life", "blitz", "eye", "demmers", "kittl"]);
+const ProjectId = z.enum(["smash", "life", "blitz", "eye", "demmers", "retro"]);
 export const Project = z.strictObject({
   id: ProjectId,
   href: url,

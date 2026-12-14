@@ -102,5 +102,6 @@ These were decided during the build and surfaced to Andrei. Each is small to rev
 - **R19. Same phone timeline on `/pricing-ro` (2026-11-16).** Framer's `/pricing-ro` keeps the phone timeline rows horizontal, with the numbered dots on the left and the cards beside them. At the owner's request it now uses the `/pricing` phone layout: dots centred, each card under its dot, and the lines above and below the dots. The `pricing-ro-phone` visual baseline was re-captured from the rebuild for this; the other eight baselines are still Framer's.
 - **R20. SMASH Sports Center (2026-12-14).** Owner content change, not on Framer:
   - The SMASH video (cover, Instagram link, round logo in the corner) takes the place of the Envato video. Envato stays in the collaborators carousel, where SMASH is added.
-  - The phone shows it first, so it shows four videos instead of three.
+  - The phone shows it first, so it shows five videos instead of three.
+  - The Romanian Retro Racing video takes the Kittl card's place (last), also on the phone. It links the account's reels page. Kittl stays in the collaborators carousel.
   - Framer hid the first card's play button on tablet; it is now visible there.

@@ -1,7 +1,7 @@
 ---
 /**
  * "Featured Projects" (Framer "Projects" + "Galley"): six tilted video cards linking to Instagram.
- * The order per breakpoint is home.projectOrder (CSS `order`); the phone shows four of them.
+ * The order per breakpoint is home.projectOrder (CSS `order`); the phone shows five of them.
  * Per-card geometry (tilt, badge and play-button offsets) is the Framer layout (content/layout.json).
  */
 import { getHome } from "../content/load";
@@ -53,9 +53,9 @@ const cards = projects.map((p) => {
           </div>
           {card.overlay && <span class="proj__overlay" style={`background:${card.overlay}`} />}
           {card.id === "blitz" && card.badge && <Img image={card.badge} width={109} class="proj__wordmark" />}
-          {card.id === "kittl" && <Img image={play} width={72} class="proj__play" />}
+          {card.id === "retro" && <Img image={play} width={72} class="proj__play" />}
         </div>
-        {card.id !== "kittl" && (
+        {card.id !== "retro" && (
           <span class="proj__play-frame">
             <Img image={play} width={72} class="proj__play" />
           </span>
@@ -207,7 +207,7 @@ const cards = projects.map((p) => {
   }
 
   .proj--blitz .proj__frame,
-  .proj--kittl .proj__frame {
+  .proj--retro .proj__frame {
     position: relative;
     display: flex;
     justify-content: center;
@@ -263,20 +263,20 @@ const cards = projects.map((p) => {
     border-radius: 40px;
   }
 
-  /* Kittl: straight card with a dark gradient, play button inside the clipped frame. */
-  .proj--kittl {
+  /* Retro Racing: straight card with a dark gradient, play button inside the clipped frame. */
+  .proj--retro {
     justify-self: center;
     overflow: hidden;
     border-radius: 20px;
   }
 
-  .proj--kittl .proj__frame {
+  .proj--retro .proj__frame {
     display: block;
     width: 241px;
     height: 427px;
   }
 
-  .proj--kittl .proj__media {
+  .proj--retro .proj__media {
     position: absolute;
     top: 0;
     left: 0;
@@ -294,7 +294,7 @@ const cards = projects.map((p) => {
     overflow: clip;
   }
 
-  .proj--kittl .proj__play {
+  .proj--retro .proj__play {
     position: absolute;
     left: 86px;
     top: 177px;
@@ -329,7 +329,7 @@ const cards = projects.map((p) => {
       left: 300px;
     }
 
-    .proj--kittl .proj__play {
+    .proj--retro .proj__play {
       left: 82px;
     }
   }
