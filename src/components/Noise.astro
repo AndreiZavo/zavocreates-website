@@ -36,13 +36,25 @@ const style = [
     left: 0;
     z-index: 0;
     width: 100%;
-    /* Taller than the screen: iOS Safari shows the page under its bottom bar, and the grain has to
-       reach there while the bar shrinks and grows (R21). Tiled from the top, so nothing else moves. */
-    height: calc(100vh + 120px);
+    height: 100vh;
     overflow: hidden;
     background-image: var(--noise-animated);
     background-position: left top;
     pointer-events: none;
+  }
+
+  /* iPhone and iPad only (-webkit-touch-callout exists nowhere else). Safari cuts fixed layers off at
+     its bottom bar but shows the page itself under it, so there the grain covers the page (R21). */
+  @supports (-webkit-touch-callout: none) {
+    body {
+      position: relative;
+      min-height: 100vh;
+    }
+
+    .noise {
+      position: absolute;
+      height: 100%;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
