@@ -38,22 +38,28 @@ for (const width of [320, 360, 390, 430]) {
       await row.evaluate((el, left) => el.scrollTo({ left, behavior: "instant" }), i * pitch + (i === 0 ? 0 : -30));
       await expect.poll(async () => Math.abs((await offsets(page))[i]!)).toBeLessThanOrEqual(1);
       await expect.poll(() => activeDot(page)).toBe(i);
+      // The middle card is the one on top of the stack.
+      const stack = await page.locator(".proj").evaluateAll((cards) => cards.map((c) => getComputedStyle(c).zIndex));
+      expect(stack).toEqual(stack.map((_, n) => (n === i ? "1" : "0")));
     }
   });
 }
 
-test("at 390px the next card peeks in from the edge", async ({ page }) => {
+test("at 390px the next card peeks in from under the first one", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto("/");
+  const first = await page.locator(".proj--smash").boundingBox();
   const next = await page.locator(".proj--life").boundingBox();
   expect(next!.x).toBeLessThan(390 - 30);
   expect(next!.x).toBeGreaterThan(390 / 2);
+  expect(next!.x).toBeLessThan(first!.x + first!.width);
 });
 
-test("on a wide phone each card still has its own dot", async ({ page }) => {
+test("on a phone held sideways each card fits and has its own dot", async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 390 });
   await page.goto("/");
   expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
+  expect((await page.locator(".proj").first().boundingBox())!.height).toBeLessThan(390);
   for (let i = 0; i < CARDS; i++) {
     await page.locator(".proj").nth(i).evaluate((el) => el.scrollIntoView({ inline: "center", block: "nearest", behavior: "instant" }));
     await expect.poll(() => activeDot(page)).toBe(i);

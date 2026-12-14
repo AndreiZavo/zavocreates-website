@@ -2,7 +2,7 @@
  * Phone carousel of the featured projects (src/components/FeaturedProjects.astro, Ruling R20).
  *
  * Swiping and snapping are plain CSS scroll-snap and work without this script. It only:
- * - marks the dot of the card the row rests on;
+ * - marks the card the row rests on (it lies on top of its neighbours) and its dot;
  * - centres a card that gets keyboard focus (browsers leave it alone if a sliver already shows);
  * - loads all covers once the carousel is within one viewport of the screen. The browser's own lazy
  *   loading would wait until a card is swiped into view and show it blank first.
@@ -18,18 +18,19 @@ function enhance(carousel: HTMLElement, dots: HTMLElement[]): void {
   };
 
   /** Resting positions from left to right; measured on resize only, not while scrolling. */
-  let rests: number[] = [];
+  let rests: { card: HTMLElement; left: number }[] = [];
   let frame = 0;
   const update = (): void => {
     frame = 0;
-    const distances = rests.map((rest) => Math.abs(rest - carousel.scrollLeft));
+    const distances = rests.map((rest) => Math.abs(rest.left - carousel.scrollLeft));
     const active = distances.indexOf(Math.min(...distances));
     dots.forEach((dot, i) => dot.toggleAttribute("data-active", i === active));
+    rests.forEach(({ card }, i) => card.toggleAttribute("data-active", i === active));
   };
   carousel.addEventListener("scroll", () => (frame ||= requestAnimationFrame(update)), { passive: true });
   // Runs once when observation starts, then on rotation and window resizes.
   new ResizeObserver(() => {
-    rests = cards.map(restOf).sort((a, b) => a - b);
+    rests = cards.map((card) => ({ card, left: restOf(card) })).sort((a, b) => a.left - b.left);
     update();
   }).observe(carousel);
 

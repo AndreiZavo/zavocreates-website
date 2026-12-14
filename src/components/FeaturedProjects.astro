@@ -9,6 +9,8 @@ import { getHome } from "../content/load";
 import Img from "./Img.astro";
 
 const { projectsIntro, projects, projectOrder } = getHome();
+/** Covers are 240px wide in the grid and follow --card on phone (see the styles). */
+const COVER_SIZES = "(max-width: 809.98px) min(76vw, 320px), 240px";
 const play = { src: "/images/play-icon.svg", width: 72, height: 72, alt: "" };
 const cards = projects.map((p) => {
   return {
@@ -44,7 +46,7 @@ const cards = projects.map((p) => {
             </span>
           )}
           <div class="proj__media">
-            <Img image={card.image} width={241} class="proj__img" />
+            <Img image={card.image} width={320} sizes={COVER_SIZES} class="proj__img" />
             {card.id === "smash" && card.badge && (
               <span class="proj__badge">
                 <Img image={card.badge} width={80} class="proj__badge-img" />
@@ -351,19 +353,26 @@ const cards = projects.map((p) => {
     }
 
     /*
-     * Swipeable row. Cards sit 264px apart (240px card + gap) whatever their frame is: wider frames
-     * take the excess back with negative margins. The side padding lets the first and last card sit
-     * in the middle of a phone; it is capped so a wide, landscape phone does not start half empty.
+     * Swipeable row of overlapping cards, tilted left and right in turn so that neighbours meet at a
+     * corner. The card in the middle lies on top (data-active, set by the script). The side padding
+     * lets the first and last card sit in the middle too.
      */
     .galley {
-      --card: 240px;
+      --card: min(76vw, 320px);
       display: flex;
       align-items: center;
-      gap: 24px;
+      gap: 0;
       width: 100%;
-      padding: 32px min(calc(50% - var(--card) / 2), 100px);
+      padding: 40px calc(50% - var(--card) / 2);
       overflow: auto hidden;
       scroll-snap-type: x mandatory;
+    }
+
+    /* A phone held sideways: the whole card fits on screen. */
+    @media (orientation: landscape) and (max-height: 500px) {
+      .galley {
+        --card: 180px;
+      }
     }
 
     /* lenis.css contains both axes on this attribute; vertical swipes must reach the page. */
@@ -401,73 +410,81 @@ const cards = projects.map((p) => {
       background: var(--color-purple-green);
     }
 
-    .proj {
+    /* One geometry for all cards: the cover fills the card, play button in its middle. */
+    .galley .proj {
+      --play-x: calc(50% - 36px);
+      --play-y: calc(50% - 36px);
+      z-index: 0;
       flex: none;
+      align-self: center;
       order: var(--o-phone);
+      width: var(--card);
+      overflow: visible;
       scroll-snap-align: center;
     }
 
-    .proj--smash {
-      width: var(--card);
+    .galley .proj + .proj {
+      margin-left: calc(var(--card) * -0.08);
     }
 
-    /* Closer to the card than on desktop, so it stays clear of the next one. */
-    .proj__badge {
-      right: -24px;
+    .galley .proj[data-active] {
+      z-index: 1;
     }
 
-    .proj--life {
-      --play-x: 83px;
-    }
-
-    .proj--blitz {
-      --play-x: calc(50% - 36px);
-      --play-y: calc(50% - 36px);
-      align-self: center;
-      width: auto;
-      margin-inline: calc((var(--card) - 281.25px) / 2);
-    }
-
-    .proj--blitz .proj__frame {
-      width: 281.25px;
-      height: 500px;
-    }
-
-    /* Phone shows Demmers in Client #1's frame: 280x500, tilted left, logo inside the frame. */
-    .proj--demmers {
+    .galley .proj:nth-child(odd) {
       --tilt: -5deg;
       --play-tilt: -5deg;
-      --play-x: calc(50% - 36px);
-      --play-y: calc(50% - 36px);
-      align-self: center;
-      width: auto;
-      margin-inline: calc((var(--card) - 280px) / 2);
     }
 
-    .proj--demmers .proj__frame {
+    .galley .proj:nth-child(even) {
+      --tilt: 5deg;
+      --play-tilt: 5deg;
+    }
+
+    .galley .proj__frame {
+      display: contents;
+    }
+
+    .galley .proj__media {
       position: relative;
-      display: block;
-      width: 280px;
-      height: 500px;
-      overflow: clip;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 0.5625;
     }
 
-    .proj--demmers .proj__media {
+    /* An edge in the page colour, so similar covers stay apart where they overlap. */
+    .galley .proj__img {
+      box-shadow: 0 0 0 3px var(--color-theme-white-dark);
+    }
+
+    .galley .proj__overlay {
+      inset: 0;
+      width: auto;
+      height: auto;
+      border-radius: 20px;
+      rotate: var(--tilt);
+    }
+
+    .galley .proj__frame > .proj__play {
       position: absolute;
-      left: 20px;
-      top: calc(49.89% - 213.33px);
+      left: var(--play-x);
+      top: var(--play-y);
     }
 
-    .proj--demmers .proj__logo {
-      top: 3px;
-      left: 194px;
+    .proj__badge {
+      right: -16px;
+    }
+
+    .galley .proj__wordmark {
+      top: -14px;
+      left: -24px;
+    }
+
+    .galley .proj__logo {
+      top: -24px;
+      right: -4px;
+      left: auto;
       border-radius: 40px;
-      rotate: 1deg;
-    }
-
-    .proj--demmers .proj__logo-img {
-      width: 81px;
-      height: 81px;
     }
   }
 
