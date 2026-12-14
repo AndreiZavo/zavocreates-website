@@ -21,7 +21,7 @@ Andrei Zavo's videographer portfolio, moved from Framer to code by AI agents (Cl
   <tr><td>Data per page load, mobile <code>/</code></td><td>1.90 MiB</td><td><b>1.36 MiB</b></td></tr>
 </table>
 
-Same pages, text and animations as the Framer site. Full Lighthouse data: [docs/results](docs/results/README.md).
+Same pages, text and animations as the Framer site, plus [changes made since](docs/decisions.md). Full Lighthouse data: [docs/results](docs/results/README.md).
 
 <table>
   <tr>

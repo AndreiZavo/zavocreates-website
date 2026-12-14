@@ -146,7 +146,7 @@ export const HomeContent = z
     projectOrder: z.strictObject({
       desktop: z.array(ProjectId).length(6),
       tablet: z.array(ProjectId).length(6),
-      phone: z.array(ProjectId).min(1),
+      phone: z.array(ProjectId).length(6),
     }),
     contact: ContactCopy,
   })

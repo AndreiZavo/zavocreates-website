@@ -1,7 +1,8 @@
 ---
 /**
  * "Featured Projects" (Framer "Projects" + "Galley"): six tilted video cards linking to Instagram.
- * The order per breakpoint is home.projectOrder (CSS `order`); the phone shows five of them.
+ * The order per breakpoint is home.projectOrder (CSS `order`); the phone shows them as a
+ * swipeable row (CSS scroll-snap) with dots; src/scripts/projects-carousel.ts moves the dots (R20).
  * Per-card geometry (tilt, badge and play-button offsets) is the Framer layout (content/layout.json).
  */
 import { getHome } from "../content/load";
@@ -10,11 +11,9 @@ import Img from "./Img.astro";
 const { projectsIntro, projects, projectOrder } = getHome();
 const play = { src: "/images/play-icon.svg", width: 72, height: 72, alt: "" };
 const cards = projects.map((p) => {
-  const phone = projectOrder.phone.indexOf(p.id);
   return {
     ...p,
-    style: `--o-desktop:${projectOrder.desktop.indexOf(p.id)};--o-tablet:${projectOrder.tablet.indexOf(p.id)};--o-phone:${phone}`,
-    onPhone: phone >= 0,
+    style: `--o-desktop:${projectOrder.desktop.indexOf(p.id)};--o-tablet:${projectOrder.tablet.indexOf(p.id)};--o-phone:${projectOrder.phone.indexOf(p.id)}`,
   };
 });
 ---
@@ -27,11 +26,12 @@ const cards = projects.map((p) => {
     </div>
   </div>
 </section>
-<div class="galley">
+{/* Sideways trackpad swipes go to the row, not to Lenis; vertical ones still scroll the page. */}
+<div class="galley" data-projects-carousel data-lenis-prevent-horizontal>
   {
     cards.map((card) => (
       <a
-        class:list={["proj", `proj--${card.id}`, { "proj--no-phone": !card.onPhone }]}
+        class={`proj proj--${card.id}`}
         style={card.style}
         href={card.href}
         target="_blank"
@@ -64,6 +64,13 @@ const cards = projects.map((p) => {
     ))
   }
 </div>
+<div class="galley-dots" aria-hidden="true">
+  {cards.map((_, i) => <span class="galley-dots__dot" data-projects-dot data-active={i === 0 ? "" : undefined} />)}
+</div>
+
+<script>
+  import "../scripts/projects-carousel";
+</script>
 
 <style is:global>
   .projects {
@@ -108,6 +115,10 @@ const cards = projects.map((p) => {
     width: 1180px;
     margin: 0 auto;
     padding: 20px 0;
+  }
+
+  .galley-dots {
+    display: none;
   }
 
   .proj {
@@ -339,22 +350,70 @@ const cards = projects.map((p) => {
       padding: 80px 20px;
     }
 
+    /*
+     * Swipeable row. Cards sit 264px apart (240px card + gap) whatever their frame is: wider frames
+     * take the excess back with negative margins. The side padding lets the first and last card sit
+     * in the middle of a phone; it is capped so a wide, landscape phone does not start half empty.
+     */
     .galley {
+      --card: 240px;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 72px;
+      gap: 24px;
       width: 100%;
-      padding: 32px 20px;
-      overflow: clip;
+      padding: 32px min(calc(50% - var(--card) / 2), 100px);
+      overflow: auto hidden;
+      scroll-snap-type: x mandatory;
+    }
+
+    /* lenis.css contains both axes on this attribute; vertical swipes must reach the page. */
+    html .galley[data-lenis-prevent-horizontal] {
+      overscroll-behavior: contain auto;
+    }
+
+    /* Touch screens swipe; a mouse in a narrow window keeps its scrollbar. */
+    @media (pointer: coarse) {
+      .galley {
+        scrollbar-width: none;
+      }
+
+      .galley::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    .galley-dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding-bottom: 32px;
+    }
+
+    .galley-dots__dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--color-grey-100);
+    }
+
+    .galley-dots__dot[data-active] {
+      background: var(--color-purple-green);
     }
 
     .proj {
+      flex: none;
       order: var(--o-phone);
+      scroll-snap-align: center;
     }
 
-    .proj--no-phone {
-      display: none;
+    .proj--smash {
+      width: var(--card);
+    }
+
+    /* Closer to the card than on desktop, so it stays clear of the next one. */
+    .proj__badge {
+      right: -24px;
     }
 
     .proj--life {
@@ -362,10 +421,11 @@ const cards = projects.map((p) => {
     }
 
     .proj--blitz {
-      --play-x: 106px;
-      --play-y: 191px;
+      --play-x: calc(50% - 36px);
+      --play-y: calc(50% - 36px);
       align-self: center;
       width: auto;
+      margin-inline: calc((var(--card) - 281.25px) / 2);
     }
 
     .proj--blitz .proj__frame {
@@ -377,10 +437,11 @@ const cards = projects.map((p) => {
     .proj--demmers {
       --tilt: -5deg;
       --play-tilt: -5deg;
-      --play-x: 108.5px;
-      --play-y: 182px;
+      --play-x: calc(50% - 36px);
+      --play-y: calc(50% - 36px);
       align-self: center;
       width: auto;
+      margin-inline: calc((var(--card) - 280px) / 2);
     }
 
     .proj--demmers .proj__frame {
@@ -407,6 +468,13 @@ const cards = projects.map((p) => {
     .proj--demmers .proj__logo-img {
       width: 81px;
       height: 81px;
+    }
+  }
+
+  /* Without JavaScript the dots could not follow the swipe. */
+  @media (scripting: none) {
+    .galley-dots {
+      display: none;
     }
   }
 </style>
